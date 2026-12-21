@@ -1,0 +1,5 @@
+ZkyLab - cara online:
+1. Buka https://app.netlify.com/drop
+2. Seret folder hasil ekstrak zip ini (yang berisi index.html) ke halaman itu.
+3. Anda dapat link https://....netlify.app yang bisa dibuka di HP dan dibagikan ke teman.
+Alternatif: Vercel, Cloudflare Pages, atau GitHub Pages (unggah semua file apa adanya).

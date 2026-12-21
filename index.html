@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#a3e635">
+<title>ZkyLab — TTD Digital, Ganti Background Foto, Gabung Dokumen</title>
+<meta name="claude:search" content="Aplikasi web alat dokumen yang berjalan di browser: membubuhkan tanda tangan digital pada PDF, mengganti background foto (misalnya pas foto merah atau biru), dan menggabungkan beberapa PDF atau gambar menjadi satu PDF. Berupa tiga tab dengan antarmuka terang dan gelap. Bertema lime dan kuning, nyaman dipakai di HP. Mirip iLovePDF atau Smallpdf.">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Dancing+Script:wght@600&family=Mrs+Saint+Delafield&display=swap">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="logo">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bef264"/><stop offset=".5" stop-color="#a3e635"/><stop offset="1" stop-color="#facc15"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#g)"/><path d="M11 12h18L11 28h18" fill="none" stroke="#1b2a04" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div><b>ZkyLab</b><small>Alat dokumen & foto praktis</small></div>
+  </div>
+  <div class="priv"><i></i> Privat: diproses di perangkat Anda, tanpa unggah ke server</div>
+</div></header>
+
+<main class="wrap">
+<nav class="tabs" role="tablist">
+  <button role="tab" data-tab="sign" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>Tanda Tangan</span></button>
+  <button role="tab" data-tab="bg" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="1.6"/><path d="m21 15-5-5L5 21"/></svg><span>Ganti Background</span></button>
+  <button role="tab" data-tab="merge" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg><span>Gabung Dokumen</span></button>
+</nav>
+
+<!-- ============ TTD ============ -->
+<section id="panel-sign" class="panel on">
+<div class="grid">
+<aside>
+  <div class="card">
+    <h2><span class="n">1</span>Pilih dokumen</h2>
+    <label class="drop" id="sign-drop" for="sign-file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><b>Klik atau seret PDF ke sini</b>PDF atau gambar (JPG/PNG)</label>
+    <input type="file" id="sign-file" accept="application/pdf,.pdf,image/*">
+    <p class="hint" id="sign-info"></p>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">2</span>Buat tanda tangan</h2>
+    <div class="seg" id="sig-mode">
+      <button data-m="draw" aria-pressed="true">Gambar</button>
+      <button data-m="upload" aria-pressed="false">Unggah</button>
+      <button data-m="type" aria-pressed="false">Ketik</button>
+    </div>
+
+    <div id="sm-draw" class="stack" style="margin-top:10px">
+      <div class="padwrap"><canvas id="pad" width="750" height="300"></canvas><div class="ph">Tanda tangan di sini</div><div class="base"></div></div>
+      <div class="row">
+        <span class="swatches" id="pen-colors">
+          <button class="sw" data-c="#111111" style="background:#111" aria-pressed="true" title="Hitam"></button>
+          <button class="sw" data-c="#1b3fa0" style="background:#1b3fa0" aria-pressed="false" title="Biru tinta"></button>
+        </span>
+        <label class="f" style="margin:0 0 0 6px">Tebal</label>
+        <input type="range" id="pen-w" min="2" max="9" value="4" style="width:90px">
+        <button class="btn sm" id="pad-clear">Hapus</button>
+      </div>
+      <button class="btn primary" id="pad-save" style="width:100%">Simpan tanda tangan</button>
+    </div>
+
+    <div id="sm-upload" class="stack" style="margin-top:10px;display:none">
+      <label class="drop" for="sig-img" style="padding:14px"><b>Unggah foto tanda tangan</b>Tanda tangan di kertas putih, difoto atau dipindai</label>
+      <input type="file" id="sig-img" accept="image/*">
+      <canvas id="up-prev" style="width:100%;border:1px solid var(--line);border-radius:10px;background:conic-gradient(#ddd 25%,#fff 0 50%,#ddd 0 75%,#fff 0) 0 0/12px 12px;display:none"></canvas>
+      <div id="up-ctl" style="display:none">
+        <label class="f">Hilangkan latar putih (ambang)</label>
+        <input type="range" id="up-th" min="90" max="245" value="190">
+      </div>
+      <button class="btn primary" id="up-save" style="width:100%" disabled>Simpan tanda tangan</button>
+    </div>
+
+    <div id="sm-type" class="stack" style="margin-top:10px;display:none">
+      <input type="text" id="ty-text" placeholder="Ketik nama Anda" maxlength="40">
+      <div class="row">
+        <select id="ty-font" style="flex:1;width:auto"><option>Caveat</option><option>Dancing Script</option><option>Mrs Saint Delafield</option></select>
+        <input type="color" id="ty-color" value="#1b3fa0" title="Warna">
+      </div>
+      <canvas id="ty-prev" width="750" height="260" style="width:100%;background:#fff;border:1px solid var(--line);border-radius:10px"></canvas>
+      <button class="btn primary" id="ty-save" style="width:100%">Simpan tanda tangan</button>
+    </div>
+
+    <h3>Tanda tangan tersimpan</h3>
+    <div class="sigs" id="sig-list"></div>
+    <p class="hint" id="sig-empty">Belum ada. Tanda tangan hanya disimpan selama halaman ini terbuka.</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">3</span>Teks tambahan (opsional)</h2>
+    <div class="row" style="flex-wrap:nowrap">
+      <input type="text" id="txt-in" placeholder="Nama, jabatan, kota, ..." maxlength="80">
+      <button class="btn" id="txt-add" style="flex:none">Tambah</button>
+    </div>
+    <div class="row" style="margin-top:8px"><button class="btn sm" id="txt-date">+ Tanggal hari ini</button></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">4</span>Simpan hasil</h2>
+    <button class="btn primary" id="sign-export" style="width:100%" disabled>Unduh PDF bertanda tangan</button>
+    <p class="hint">Seret tanda tangan untuk memindah, tarik titik di pojok untuk mengubah ukuran. Ini tanda tangan visual (gambar), bukan sertifikat elektronik tersertifikasi.</p>
+  </div>
+</aside>
+
+<div class="viewer" id="sign-viewer">
+  <div class="card empty" id="sign-empty"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><br><b>Belum ada dokumen</b><br>Pilih PDF di kolom kiri, lalu tempel tanda tangan ke halaman yang diinginkan.</div></div>
+  <div class="pages" id="sign-pages"></div>
+</div>
+</div>
+</section>
+
+<!-- ============ BACKGROUND ============ -->
+<section id="panel-bg" class="panel">
+<div class="grid">
+<aside>
+  <div class="card">
+    <h2><span class="n">1</span>Pilih foto</h2>
+    <label class="drop" id="bg-drop" for="bg-file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><b>Klik atau seret foto ke sini</b>JPG, PNG, WebP. Paling cocok untuk foto orang.</label>
+    <input type="file" id="bg-file" accept="image/*">
+  </div>
+
+  <div class="card" id="bg-tools" style="opacity:.5;pointer-events:none">
+    <h2><span class="n">2</span>Hapus latar lama</h2>
+    <button class="btn primary" id="bg-ai" style="width:100%">Hapus latar otomatis (AI)</button>
+    <p class="hint" id="bg-ai-note"></p>
+    <h3>Rapikan hasil</h3>
+    <div class="row" id="bg-toolbtns">
+      <button class="btn sm" data-t="restore">Kuas pulihkan</button>
+      <button class="btn sm" data-t="erase">Kuas hapus</button>
+      <button class="btn sm" data-t="wand">Klik warna latar</button>
+      <button class="btn sm" id="bg-undo">Urungkan</button>
+    </div>
+    <div id="bg-tool-opts" class="stack" style="margin-top:8px">
+      <div><label class="f">Ukuran kuas</label><input type="range" id="bg-brush" min="3" max="80" value="24"></div>
+      <div><label class="f">Toleransi warna (klik warna latar)</label><input type="range" id="bg-tol" min="5" max="120" value="40"></div>
+      <div><label class="f">Ambang tepi</label><input type="range" id="bg-th" min="10" max="90" value="50"></div>
+      <div><label class="f">Kelembutan tepi</label><input type="range" id="bg-soft" min="0" max="40" value="12"></div>
+    </div>
+  </div>
+
+  <div class="card" id="bg-out" style="opacity:.5;pointer-events:none">
+    <h2><span class="n">3</span>Background baru</h2>
+    <div class="swatches" id="bg-sw">
+      <button class="sw tr" data-c="transparent" aria-pressed="false" title="Transparan"></button>
+      <button class="sw" data-c="#DB1F26" style="background:#DB1F26" aria-pressed="true" title="Merah"></button>
+      <button class="sw" data-c="#1F5FD1" style="background:#1F5FD1" aria-pressed="false" title="Biru"></button>
+      <button class="sw" data-c="#FFFFFF" style="background:#fff" aria-pressed="false" title="Putih"></button>
+      <button class="sw" data-c="#C9CED6" style="background:#C9CED6" aria-pressed="false" title="Abu-abu"></button>
+      <input type="color" id="bg-custom" value="#2e9d5b" title="Warna lain">
+      <label class="btn sm" for="bg-img" style="cursor:pointer">Gambar...</label>
+      <input type="file" id="bg-img" accept="image/*">
+    </div>
+    <h3>Ukuran hasil</h3>
+    <select id="bg-ratio">
+      <option value="0">Sesuai foto asli</option>
+      <option value="0.6667">2 × 3 atau 4 × 6 (rasio 2:3)</option>
+      <option value="0.75">3 × 4 (rasio 3:4)</option>
+      <option value="1">Persegi 1:1</option>
+    </select>
+    <div id="bg-vpos-wrap" style="display:none;margin-top:8px"><label class="f">Posisi potongan (atas ↔ bawah)</label><input type="range" id="bg-vpos" min="0" max="100" value="15"></div>
+    <div class="row" style="margin-top:12px">
+      <select id="bg-fmt" style="width:auto;flex:1"><option value="png">PNG</option><option value="jpg">JPG</option></select>
+      <button class="btn primary" id="bg-export" style="flex:2">Unduh foto</button>
+    </div>
+  </div>
+</aside>
+
+<div class="viewer">
+  <div class="card empty" id="bg-empty"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><br><b>Belum ada foto</b><br>Pilih foto, tekan "Hapus latar otomatis", lalu pilih warna background baru.</div></div>
+  <div id="bg-view" style="display:none">
+    <div class="row sp" style="margin-bottom:8px">
+      <label class="row" style="gap:6px;cursor:pointer"><input type="checkbox" id="bg-orig"> Tampilkan foto asli</label>
+      <span class="hint" id="bg-size" style="margin:0"></span>
+    </div>
+    <div class="stagewrap"><div class="stage" id="stage"><canvas id="bg-canvas"></canvas><div class="cropbox" id="cropbox"></div><div class="ring" id="ring"></div></div></div>
+  </div>
+</div>
+</div>
+</section>
+
+<!-- ============ GABUNG ============ -->
+<section id="panel-merge" class="panel">
+<div class="grid">
+<aside>
+  <div class="card">
+    <h2><span class="n">1</span>Tambah file</h2>
+    <label class="drop" id="mg-drop" for="mg-file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><b>Klik atau seret file ke sini</b>PDF, gambar (JPG, PNG, WebP, GIF, BMP), dan teks (.txt)</label>
+    <input type="file" id="mg-file" accept="application/pdf,.pdf,image/*,.txt,text/plain" multiple>
+    <p class="hint">File Word/Excel/PowerPoint belum bisa dibaca di browser. Simpan dulu sebagai PDF dari aplikasinya, lalu tambahkan di sini.</p>
+  </div>
+  <div class="card">
+    <h2><span class="n">2</span>Pengaturan</h2>
+    <label class="f">Halaman dari gambar</label>
+    <select id="mg-imgmode">
+      <option value="a4">Muat ke kertas A4 (rapi)</option>
+      <option value="orig">Sesuai ukuran gambar</option>
+    </select>
+    <label class="f" style="margin-top:8px">Nama file hasil</label>
+    <input type="text" id="mg-name" value="dokumen-gabungan">
+    <button class="btn primary" id="mg-run" style="width:100%;margin-top:12px" disabled>Gabungkan dan unduh PDF</button>
+    <p class="hint" id="mg-sum"></p>
+  </div>
+</aside>
+<div class="viewer">
+  <div class="card empty" id="mg-empty"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><br><b>Belum ada file</b><br>Tambahkan dua file atau lebih. Urutan bisa diubah dengan seret atau tombol panah.</div></div>
+  <div class="files" id="mg-list"></div>
+</div>
+</div>
+</section>
+</main>
+
+<footer>ZkyLab · dibuat dengan 💛 · semua file tetap di perangkat Anda</footer>
+<button class="btn primary fab" id="fab"></button>
+<div id="toasts"></div>
+<div class="busy" id="busy"><div><span class="spin"></span><span id="busy-t">Memproses...</span></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
